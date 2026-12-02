@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KS·APP — silver / klein blue Y2K music app</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23C8CCD0'/%3E%3Cpath d='M8 12L3.5 7.5a2.6 2.6 0 013.7-3.6L8 4.7l.8-.8a2.6 2.6 0 013.7 3.6z' fill='%23002FA7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.cn/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      klein:'#002FA7', kleinhi:'#1A47C0', kleinlo:'#001D66',
+      silver1:'#E8EAEC', silver2:'#C8CCD0', silver3:'#9AA0A6',
+      deep:'#0A1230', cool:'#F0F2F5', ink:'#1B1F24', ink2:'#5C646B',
+    },
+    fontFamily: {
+      px: ['"Press Start 2P"','"Courier New"','monospace'],
+      body: ['Inter','system-ui','sans-serif'],
+    },
+  } }
+};
+</script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  html,body{ height:100%; }
+  body{ background:#F0F2F5; font-family:Inter,system-ui,sans-serif; color:#1B1F24; overflow:hidden; }
+  .nz{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"); }
+  .scan{ background:repeating-linear-gradient(0deg, rgba(20,24,28,.028) 0 1px, transparent 1px 3px); }
+  .scan-light{ background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
+  .phone{ width:min(430px,100vw); height:100dvh; }
+  @media (min-width:480px) and (min-height:700px){
+    .phone{ width:412px; height:min(880px,100dvh - 40px); padding:10px; border-radius:40px;
+      background:linear-gradient(145deg,#F5F7F8,#E8EAEC 45%,#C8CCD0);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(20,24,28,.12), 0 24px 60px rgba(20,24,28,.22), 0 4px 10px rgba(20,24,28,.12); }
+    .screen{ border-radius:30px !important; }
+  }
+  .screen{ position:relative; overflow:hidden; border-radius:0; background:#F0F2F5; height:100%; }
+  .plastic{ background:linear-gradient(145deg,#F5F7F8 0%,#E8EAEC 45%,#C8CCD0 100%); position:relative; }
+  .plastic::before{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(115deg, rgba(255,255,255,.65) 0%, rgba(255,255,255,.16) 22%, transparent 42%); }
+  .glass{ background:rgba(255,255,255,.55); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+  .glass-dark{ background:rgba(232,234,236,.14); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .pbtn{ position:relative; display:grid; place-items:center; cursor:pointer; border:none; color:#3A4046;
+    background:linear-gradient(145deg,#F5F7F8,#E8EAEC 55%,#D5D9DC); border-radius:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(20,24,28,.08), 0 3px 0 #9AA0A6, 0 5px 8px rgba(20,24,28,.18);
+    transition:transform .06s ease, box-shadow .06s ease, color .12s ease; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .pbtn:active{ transform:translateY(2px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 0 #9AA0A6, 0 2px 3px rgba(20,24,28,.16); }
+  .pbtn-on{ color:#002FA7;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95), 0 3px 0 #9AA0A6, 0 0 14px rgba(0,47,167,.4); }
+  .pbtn-on:active{ box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 1px 0 #9AA0A6, 0 0 10px rgba(0,47,167,.4); }
+  .pbtn-primary{ color:#fff; background:linear-gradient(145deg,#1A47C0,#002FA7 55%,#00237E);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.3), 0 4px 0 #001D66, 0 6px 12px rgba(0,47,167,.35); }
+  .pbtn-primary:active{ transform:translateY(2px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 2px 0 #001D66, 0 3px 6px rgba(0,47,167,.3); }
+  .pbtn-glow{ box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 4px 0 #001D66, 0 0 18px rgba(0,47,167,.4), 0 0 38px rgba(0,47,167,.22); }
+  .pbtn-glow:active{ box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 2px 0 #001D66, 0 0 12px rgba(0,47,167,.4); }
+  .pbtn:focus-visible{ outline:2px solid #002FA7; outline-offset:2px; }
+  .rail{ background:linear-gradient(180deg,#B9BEC3,#D8DCDF); box-shadow:inset 0 1px 3px rgba(20,24,28,.35), inset 0 -1px 0 rgba(255,255,255,.65); }
+  .rail-dark{ background:linear-gradient(180deg,#101A3E,#16204A); box-shadow:inset 0 1px 3px rgba(0,0,0,.6), inset 0 -1px 0 rgba(255,255,255,.06); }
+  .inset-field{ background:linear-gradient(180deg,#DDE0E3,#E8EAEC); box-shadow:inset 0 1px 3px rgba(20,24,28,.18), inset 0 -1px 0 rgba(255,255,255,.85); }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .reel{ animation:spin 1.6s linear infinite; animation-play-state:paused; }
+  .reel-run{ animation-play-state:running; }
+  @keyframes blink{ 0%,55%{ opacity:1; } 56%,100%{ opacity:.12; } }
+  .blink{ animation:blink 1s steps(1) infinite; }
+  @keyframes toast-in{ from{ transform:translate(-50%,12px); opacity:0; } to{ transform:translate(-50%,0); opacity:1; } }
+  .toast-in{ animation:toast-in .22s ease-out; }
+  .view-anim{ transition:transform .42s cubic-bezier(.32,.72,.28,1), opacity .42s cubic-bezier(.32,.72,.28,1); }
+  .no-scrollbar::-webkit-scrollbar{ display:none; }
+  .no-scrollbar{ scrollbar-width:none; -ms-overflow-style:none; }
+  @media (prefers-reduced-motion:reduce){ .reel,.blink{ animation:none !important; } .view-anim{ transition:none; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/plain" id="app-src">
+const { useState, useEffect, useLayoutEffect, useRef } = React;
+
+/* ---------------- data ---------------- */
+const ALBUMS = [
+  { t:'Blue Plastic',    g:'linear-gradient(135deg,#E8EAEC,#C8CCD0 45%,#9AA0A6)', motif:'rings', light:true  },
+  { t:'Klein Blue Hour', g:'linear-gradient(160deg,#0A1230,#002FA7 60%,#1A47C0)',  motif:'rings', light:false },
+  { t:'Scanline Heart',  g:'linear-gradient(135deg,#F0F2F5,#C8CCD0)',              motif:'grid',  light:true  },
+  { t:'Off-White Noise', g:'linear-gradient(145deg,#F5F7F8,#DDE0E3)',              motif:'grid',  light:true  },
+  { t:'Silver Machine',  g:'linear-gradient(120deg,#C8CCD0,#E8EAEC 40%,#9AA0A6)',  motif:'chrome',light:true  },
+  { t:'Radial Glow',     g:'radial-gradient(circle at 30% 30%,#1A47C0,#0A1230 72%)',motif:'rings',light:false },
+  { t:'Press Start',     g:'linear-gradient(135deg,#002FA7,#001D66)',              motif:'grid',  light:false },
+  { t:'Deep Blue Room',  g:'linear-gradient(180deg,#16204A,#0A1230)',              motif:'chrome',light:false },
+];
+const TRACKS = [
+  { t:'Blue Plastic',    ar:'Silver Circuit', al:0, dur:212, style:'chip',    bpm:128, root:45, seed:11 },
+  { t:'Klein Blue Hour', ar:'Nocturne FM',    al:1, dur:174, style:'ambient', bpm:80,  root:48, seed:22 },
+  { t:'Scanline Heart',  ar:'Pixel Youth',    al:2, dur:198, style:'chip',    bpm:140, root:43, seed:33 },
+  { t:'Off-White Noise', ar:'Static Garden',  al:3, dur:226, style:'ambient', bpm:70,  root:50, seed:44 },
+  { t:'Silver Machine',  ar:'Chrome Alley',   al:4, dur:161, style:'groove',  bpm:118, root:40, seed:55 },
+  { t:'Radial Glow',     ar:'Nocturne FM',    al:5, dur:189, style:'ambient', bpm:84,  root:45, seed:66 },
+  { t:'Press Start',     ar:'Pixel Youth',    al:6, dur:127, style:'chip',    bpm:150, root:48, seed:77 },
+  { t:'Deep Blue Room',  ar:'Klein Ensemble', al:7, dur:203, style:'groove',  bpm:96,  root:43, seed:88 },
+];
+const PLAYLISTS = [
+  { name:'Blue Mood',      tag:'CHILL · 4 TRACKS',  tracks:[1,5,7,3] },
+  { name:'Chip Tune Rush', tag:'8-BIT · 3 TRACKS',  tracks:[6,2,0] },
+  { name:'Night Drive',    tag:'SYNTH · 4 TRACKS',  tracks:[4,7,1,5] },
+];
+const RECENT_FALLBACK = [6,1,4,0,7,2];
+const BARCODE = [2,1,3,1,1,2,4,1,2,1,3,2,1,1,2,3,1,2,1,4,1,2,2,1,3,1,2,1];
+const MINOR = [0,2,3,5,7,8,10];
+const ARP = [0,2,4,6,4,2,5,3];
+const CHORD_DEG = [0,5,3,4];
+const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+const pad2 = n => String(n).padStart(2,'0');
+const clock = ts => { const d = new Date(ts); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const ago = ts => {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return 'JUST NOW';
+  if (m < 60) return m + ' MIN AGO';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + ' HR AGO';
+  return Math.floor(h / 24) + ' D AGO';
+};
+
+/* ---------------- web audio engine (real sound) ---------------- */
+const E = { ac:null, master:null, noiseBuf:null, live:new Set(), sched:{ timer:null, step:0, next:0 },
+            offset:0, startedAt:0, playing:false, ti:0, vol:0.8 };
+function ensureAudio(){
+  if (E.ac) return;
+  E.ac = new (window.AudioContext || window.webkitAudioContext)();
+  E.master = E.ac.createGain();
+  E.master.gain.value = E.vol;
+  const comp = E.ac.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 4;
+  E.master.connect(comp); comp.connect(E.ac.destination);
+  E.noiseBuf = E.ac.createBuffer(1, E.ac.sampleRate, E.ac.sampleRate);
+  const d = E.noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+function hash(n){ n=(n^61)^(n>>>16); n=(n+(n<<3))|0; n^=n>>>4; n=Math.imul(n,0x27d4eb2d); n^=n>>>15; return (n>>>0)/4294967295; }
+const rnd = (seed,step,salt) => hash(seed*1000003 + step*17 + salt*997);
+function register(g,nodes){ const v={g,nodes}; E.live.add(v); nodes[nodes.length-1].onended = () => E.live.delete(v); }
+function killAll(){
+  if (!E.ac) return;
+  const t = E.ac.currentTime;
+  for (const v of E.live){
+    try{ v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0,t,0.015); }catch(e){}
+    for (const n of v.nodes){ try{ n.stop(t+0.08); }catch(e){} }
+  }
+  E.live.clear();
+}
+function tone(o){
+  const t=o.t, dur=o.dur;
+  const osc=E.ac.createOscillator(); osc.type=o.type||'square';
+  osc.frequency.setValueAtTime(o.freq,t);
+  if (o.slide) osc.frequency.exponentialRampToValueAtTime(o.slide,t+dur);
+  const g=E.ac.createGain(); const atk=o.attack??0.005;
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(o.gain,t+atk);
+  if (o.pad){ g.gain.setValueAtTime(o.gain,t+dur*0.6); g.gain.setTargetAtTime(0.0001,t+dur*0.6,dur*0.22); }
+  else g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  let head=osc; const nodes=[osc];
+  if (o.lp){ const f=E.ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=o.lp; f.Q.value=o.q??0.8; osc.connect(f); head=f; nodes.push(f); }
+  head.connect(g); g.connect(E.master);
+  osc.start(t); osc.stop(t+dur+(o.pad?dur*0.8:0.1)); nodes.push(g); register(g,nodes);
+}
+function noiseHit(o){
+  const t=o.t;
+  const src=E.ac.createBufferSource(); src.buffer=E.noiseBuf; src.loop=true;
+  const f=E.ac.createBiquadFilter(); f.type=o.type||'highpass'; f.frequency.value=o.freq||6000; f.Q.value=o.q??0.8;
+  const g=E.ac.createGain();
+  g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(o.gain,t+(o.attack??0.003));
+  if (o.attack>0.5){ g.gain.setValueAtTime(o.gain,t+o.dur*0.5); g.gain.setTargetAtTime(0.0001,t+o.dur*0.5,o.dur*0.25); }
+  else g.gain.exponentialRampToValueAtTime(0.001,t+o.dur);
+  src.connect(f); f.connect(g); g.connect(E.master);
+  src.start(t); src.stop(t+o.dur+(o.attack>0.5?o.dur:0.05)); register(g,[src,g]);
+}
+const kick = (t,g) => tone({ t, freq:150, slide:44, dur:0.22, gain:g, type:'sine', attack:0.002 });
+const snare = (t,g) => { noiseHit({ t, dur:0.14, gain:g, type:'bandpass', freq:1900, q:0.9 }); tone({ t, freq:196, dur:0.08, gain:g*0.5, type:'triangle', attack:0.002 }); };
+const hat = (t,g,open) => noiseHit({ t, dur: open?0.18:0.04, gain:g, type:'highpass', freq:7200 });
+const stepDur = tr => 60 / tr.bpm / 4;
+function scheduleStep(tr, step, t){
+  const sd=stepDur(tr), bar=Math.floor(step/16), s16=step%16;
+  const deg=CHORD_DEG[bar%4], root=tr.root;
+  if (tr.style==='chip'){
+    if (s16%8===0) kick(t,0.75);
+    if (s16%8===4) snare(t,0.32);
+    if (s16%2===0) hat(t, s16%4===2?0.10:0.055, s16===14);
+    if (s16%4===0) tone({ t, freq:midiHz(root+MINOR[deg]), dur:sd*3.4, gain:0.30, type:'triangle', lp:900 });
+    if (rnd(tr.seed,step,1)<0.82){
+      const d=(ARP[step%8]+deg)%7; let m=root+12+MINOR[d];
+      if (rnd(tr.seed,step,2)>0.72) m+=12;
+      tone({ t, freq:midiHz(m), dur:sd*1.7, gain:0.11, type:'square', lp:2600 });
+    }
+    if (s16===0 && bar%4===3) tone({ t, freq:midiHz(root+24+MINOR[deg]), dur:sd*6, gain:0.07, type:'square', lp:3200 });
+  } else if (tr.style==='groove'){
+    if (s16===0||s16===8||(s16===10&&rnd(tr.seed,step,3)>0.5)) kick(t,0.85);
+    if (s16===4||s16===12) snare(t,0.34);
+    if (s16%2===0) hat(t, s16%4===2?0.09:0.05, s16===14&&rnd(tr.seed,step,4)>0.4);
+    const gate=[1,0,1,1,0,1,0,1,1,0,1,0,0,1,1,0][s16];
+    if (gate&&rnd(tr.seed,step,5)>0.12){
+      const d=rnd(tr.seed,step,6)>0.78?4:deg;
+      const m=root+MINOR[d%7]+(rnd(tr.seed,step,7)>0.86?12:0);
+      tone({ t, freq:midiHz(m), dur:sd*1.5, gain:0.30, type:'sawtooth', lp:520, q:2 });
+    }
+    if (s16===12&&bar%2===1) [0,2,4].forEach((k,i)=>tone({ t:t+i*0.004, freq:midiHz(root+12+MINOR[(deg+k)%7]), dur:sd*3, gain:0.06, type:'triangle', lp:2200 }));
+  } else {
+    if (step%32===0){
+      [0,2,4,6].filter((k,i)=>i<3||rnd(tr.seed,step,8)>0.5).forEach(k=>{
+        const m=root+12+MINOR[(deg+k)%7];
+        tone({ t, freq:midiHz(m), dur:32*sd*1.05, gain:0.06, type:'triangle', attack:1.1, pad:true, lp:1800 });
+        tone({ t, freq:midiHz(m)*1.004, dur:32*sd*1.05, gain:0.04, type:'sine', attack:1.4, pad:true });
+      });
+      tone({ t, freq:midiHz(root), dur:32*sd, gain:0.12, type:'sine', attack:0.9, pad:true });
+    }
+    if (rnd(tr.seed,step,9)<0.10){
+      const m=root+24+MINOR[Math.floor(rnd(tr.seed,step,10)*7)];
+      tone({ t, freq:midiHz(m), dur:1.9, gain:0.10, type:'sine', attack:0.01 });
+      tone({ t, freq:midiHz(m)*2.76, dur:0.7, gain:0.02, type:'sine', attack:0.005 });
+    }
+    if (step%64===32) noiseHit({ t, dur:4, gain:0.02, type:'lowpass', freq:760, attack:2 });
+  }
+}
+function startSched(){
+  const tr=TRACKS[E.ti], sd=stepDur(tr);
+  E.sched.step=Math.ceil(E.offset/sd-1e-6);
+  E.sched.next=E.ac.currentTime+Math.max(0,E.sched.step*sd-E.offset);
+  clearInterval(E.sched.timer);
+  E.sched.timer=setInterval(()=>{
+    const horizon=E.ac.currentTime+0.12;
+    while (E.sched.next<horizon){ scheduleStep(tr,E.sched.step,E.sched.next); E.sched.step++; E.sched.next+=sd; }
+  },25);
+}
+const stopSched = () => { clearInterval(E.sched.timer); E.sched.timer=null; };
+const playTime = () => (E.playing && E.ac) ? E.offset + (E.ac.currentTime - E.startedAt) : E.offset;
+function aPlay(){
+  ensureAudio();
+  if (E.ac.state==='suspended') E.ac.resume();
+  if (E.offset>=TRACKS[E.ti].dur) E.offset=0;
+  E.startedAt=E.ac.currentTime; E.playing=true; startSched();
+}
+function aPause(){
+  if (!E.playing) return;
+  E.offset=Math.min(playTime(),TRACKS[E.ti].dur); E.playing=false; stopSched(); killAll();
+}
+function aSeek(t){
+  E.offset=Math.min(Math.max(0,t),TRACKS[E.ti].dur);
+  if (E.playing){ killAll(); E.startedAt=E.ac.currentTime; startSched(); }
+}
+function aLoad(i){ stopSched(); killAll(); E.ti=i; E.offset=0; E.playing=false; }
+
+/* ---------------- icons ---------------- */
+const PATHS = {
+  heart:   <path d="M12 20.5L4.8 13.3a4.6 4.6 0 016.5-6.5l.7.7.7-.7a4.6 4.6 0 016.5 6.5z"/>,
+  gear:    <g><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g>,
+  clock:   <g><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2.4"/></g>,
+  list:    <g><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></g>,
+  disc:    <g><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/></g>,
+  play:    <path d="M7.5 4.8v14.4L19.5 12z" fill="currentColor" stroke="none"/>,
+  pause:   <g fill="currentColor" stroke="none"><rect x="6.6" y="5" width="3.6" height="14" rx="1"/><rect x="13.8" y="5" width="3.6" height="14" rx="1"/></g>,
+  prev:    <g fill="currentColor" stroke="none"><rect x="5.4" y="5" width="2.4" height="14" rx="1"/><path d="M19.5 5v14L9.8 12z"/></g>,
+  next:    <g fill="currentColor" stroke="none"><rect x="16.2" y="5" width="2.4" height="14" rx="1"/><path d="M4.5 5v14l9.7-7z"/></g>,
+  shuffle: <g><path d="M16 4h4v4"/><path d="M4 20L20 4"/><path d="M20 16v4h-4"/><path d="M14.5 14.5L20 20"/><path d="M4 4l5 5"/></g>,
+  repeat:  <g><path d="M17 2.5l3.5 3.5-3.5 3.5"/><path d="M3.5 11v-1a4 4 0 014-4h13"/><path d="M7 21.5L3.5 18 7 14.5"/><path d="M20.5 13v1a4 4 0 01-4 4h-13"/></g>,
+  back:    <path d="M19 12H5M11 6l-6 6 6 6"/>,
+  down:    <path d="M6 9.5l6 6 6-6"/>,
+  sort:    <g><path d="M7 4v13M7 17l-3-3M7 17l3-3"/><path d="M17 20V7M17 7l-3 3M17 7l3 3"/></g>,
+  home:    <g><path d="M4 11l8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></g>,
+  compass: <g><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></g>,
+  user:    <g><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0114 0"/></g>,
+  search:  <g><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></g>,
+  trash:   <g><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.5 7l1 13h9l1-13"/></g>,
+  right:   <path d="M9 5l7 7-7 7"/>,
+  queue:   <g><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h9"/><path d="M17 15v6"/><path d="M17 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></g>,
+};
+const Ic = ({ n, c='w-5 h-5', sw=2 }) => (
+  <svg viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">{PATHS[n]}</svg>
+);
+
+/* ---------------- presentational ---------------- */
+function Cover({ a, className='', rounded='rounded-xl' }) {
+  const al = ALBUMS[a];
+  const line = al.light ? 'rgba(0,47,167,.5)' : 'rgba(232,234,236,.4)';
+  return (
+    <div className={`relative overflow-hidden ${rounded} ${className}`} style={{ background: al.g }}>
+      {al.motif==='rings' && <div className="absolute inset-0 grid place-items-center">{[70,52,34,18].map(s=><div key={s} className="absolute rounded-full border" style={{ width:s+'%', height:s+'%', borderColor:line }}/>)}</div>}
+      {al.motif==='grid' && <div className="absolute inset-0 opacity-60" style={{ backgroundImage:`linear-gradient(${line} 1px, transparent 1px),linear-gradient(90deg, ${line} 1px, transparent 1px)`, backgroundSize:'14% 14%' }}/>}
+      {al.motif==='chrome' && <div className="absolute inset-0" style={{ background:'linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 45%, transparent 55%, transparent 68%, rgba(255,255,255,.4) 78%, transparent 86%)' }}/>}
+      <div className="absolute inset-0" style={{ background:'linear-gradient(115deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.12) 26%, transparent 45%)' }}/>
+      <span className={`absolute left-[8%] bottom-[7%] font-px text-[6px] ${al.light?'text-klein/70':'text-silver1/80'}`}>KS·{pad2(a+1)}</span>
+    </div>
+  );
+}
+function Reel({ playing, tape }) {
+  return (
+    <div className="relative grid place-items-center rounded-full" style={{ width:64, height:64, background:'#0A1230', boxShadow:'inset 0 2px 6px rgba(0,0,0,.7)' }}>
+      <div className="absolute rounded-full" style={{ inset:6, border:'5px solid #002FA7', opacity: tape?1:.35 }}/>
+      <div className={`reel ${playing?'reel-run':''} relative rounded-full grid place-items-center`}
+        style={{ width:40, height:40, background:'repeating-conic-gradient(#E8EAEC 0 18deg, #9AA0A6 18deg 60deg)', boxShadow:'0 0 0 2px #C8CCD0, 0 1px 3px rgba(0,0,0,.5)' }}>
+        <div className="rounded-full" style={{ width:12, height:12, background:'linear-gradient(145deg,#F5F7F8,#C8CCD0)', boxShadow:'inset 0 -1px 2px rgba(20,24,28,.4)' }}/>
+      </div>
+    </div>
+  );
+}
+const Barcode = ({ className='' }) => (
+  <div className={`flex items-stretch gap-[2px] ${className}`} aria-hidden="true">
+    {BARCODE.map((w,i)=><div key={i} style={{ width:w, background: i%5===0?'#002FA7':'#9AA0A6', opacity: i%5===0?.8:.65 }}/>)}
+  </div>
+);
+const Switch = ({ on, onClick }) => (
+  <button onClick={onClick} aria-pressed={on} className="relative flex-none rounded-full transition-colors"
+    style={{ width:46, height:26, background: on?'linear-gradient(145deg,#1A47C0,#002FA7)':'linear-gradient(180deg,#C2C7CB,#D8DCDF)',
+      boxShadow: on?'0 0 12px rgba(0,47,167,.4), inset 0 1px 0 rgba(255,255,255,.3)':'inset 0 1px 3px rgba(20,24,28,.3)' }}>
+    <span className="absolute top-[3px] rounded-full transition-all"
+      style={{ left: on?23:3, width:20, height:20, background:'radial-gradient(circle at 35% 30%, #F5F7F8, #C8CCD0 70%)', boxShadow:'0 1px 3px rgba(20,24,28,.35)' }}/>
+  </button>
+);
+const Header = ({ title, onBack, right }) => (
+  <header className="flex items-center gap-3 px-4 pt-5 pb-3 flex-none">
+    <button className="pbtn w-9 h-9" aria-label="Back" onClick={onBack}><Ic n="back" c="w-[18px] h-[18px]"/></button>
+    <h1 className="text-[17px] font-extrabold tracking-tight truncate">{title}</h1>
+    <span className="ml-auto flex items-center gap-2">{right}</span>
+  </header>
+);
+const TrackRow = ({ i, k, cur, onOpen, showClock }) => {
+  const t = TRACKS[i];
+  return (
+    <button onClick={e=>onOpen(i, e.currentTarget.querySelector('.cov'))}
+      className={`w-full flex items-center gap-3 px-4 py-2.5 text-left border-b border-[#E7EAED] transition-colors ${cur?'bg-klein/[.07]':'active:bg-white'}`}>
+      <span className="w-6 flex-none grid place-items-center">
+        {cur ? <span className="blink text-klein"><Ic n="play" c="w-3 h-3"/></span>
+             : <span className="font-px text-[8px] text-klein">{pad2(k+1)}</span>}
+      </span>
+      <Cover a={t.al} className="cov w-10 h-10 flex-none" rounded="rounded-lg"/>
+      <span className="min-w-0 flex-1">
+        <span className={`block text-[13.5px] font-semibold truncate ${cur?'text-klein':''}`}>{t.t}</span>
+        <span className="block text-[11px] text-ink2 truncate">{t.ar}</span>
+      </span>
+      {showClock
+        ? <span className="font-px text-[7px] text-ink2 flex-none text-right">{clock(showClock)}<span className="block mt-1 text-silver3">{ago(showClock)}</span></span>
+        : <span className="font-px text-[7px] text-ink2 flex-none">{fmt(t.dur)}</span>}
+    </button>
+  );
+};
+
+/* ================================================================
+   APP
+   ================================================================ */
+const SAVE_KEY = 'ksapp.v2';
+function loadSave(){
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch(e){ return {}; }
+}
+function App() {
+  const saved = useRef(loadSave()).current;
+  const [view, setView] = useState('profile');
+  const [stack, setStack] = useState([]);
+  const [from, setFrom] = useState('profile');
+  const [ti, setTi] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [prog, setProg] = useState(0);
+  const [shuffle, setShuffle] = useState(!!saved.shuffle);
+  const [repeat, setRepeat] = useState(saved.repeat|0);
+  const [liked, setLiked] = useState(saved.liked || [0,1,2,4,6,7]);
+  const [history, setHistory] = useState(saved.history || []);
+  const [vol, setVol] = useState(typeof saved.vol==='number'?saved.vol:0.8);
+  const [pauseBg, setPauseBg] = useState(saved.pauseBg!==false);
+  const [autoNext, setAutoNext] = useState(saved.autoNext!==false);
+  const [query, setQuery] = useState('');
+  const [collection, setCollection] = useState(null);
+  const [showQueue, setShowQueue] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [fly, setFly] = useState(null);
+  const screenRef = useRef(null), playerRef = useRef(null), pCoverRef = useRef(null);
+  const toastTimer = useRef(null);
+
+  const tr = TRACKS[ti];
+  const likedTracks = TRACKS.map((t,i)=>i).filter(i=>liked.includes(i));
+  const recent = [...new Set(history.map(h=>h.i))].slice(0,6);
+  const recentList = recent.length ? recent : RECENT_FALLBACK;
+
+  const showToast = msg => { clearTimeout(toastTimer.current); setToast(msg); toastTimer.current = setTimeout(()=>setToast(null),1600); };
+  const navigate = v => { if (v==='profile') setStack([]); else setStack(s=>[...s.filter(x=>x!==v), view]); setView(v); };
+  const goBack = () => { const n=[...stack]; const prev=n.pop()||'profile'; setStack(n); setView(prev); };
+  const currentTop = (view==='player'||view==='queue') ? from : view;
+  const profileShifted = currentTop!=='profile';
+  const secVisible = v => currentTop===v || (currentTop!=='profile' && stack.includes(v));
+  const secZ = v => currentTop===v ? 40 : (stack.includes(v) ? 10+stack.indexOf(v) : 5);
+
+  /* ---- persistence ---- */
+  useEffect(()=>{ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({ liked, history, vol, pauseBg, autoNext, shuffle, repeat })); }catch(e){} },[liked,history,vol,pauseBg,autoNext,shuffle,repeat]);
+  useEffect(()=>{ E.vol=vol; if (E.master) E.master.gain.setTargetAtTime(vol, E.ac.currentTime, 0.02); },[vol]);
+
+  /* ---- playback clock ---- */
+  useEffect(()=>{
+    if (!playing) return;
+    const id=setInterval(()=>setProg(playTime()),250);
+    return ()=>clearInterval(id);
+  },[playing,ti]);
+  useEffect(()=>{
+    if (prog < tr.dur) return;
+    if (repeat===2){ aSeek(0); setProg(0); return; }
+    step(1,true);
+  },[prog]);
+  useEffect(()=>{
+    const onVis=()=>{ if (document.hidden && E.playing && pauseBg){ aPause(); setPlaying(false); } };
+    document.addEventListener('visibilitychange',onVis);
+    return ()=>document.removeEventListener('visibilitychange',onVis);
+  },[pauseBg]);
+
+  function recordHistory(i){ setHistory(h=>[{ i, at:Date.now() }, ...h].slice(0,60)); }
+  function startPlayback(i){
+    aLoad(i); aPlay(); setTi(i); setPlaying(true); setProg(0); recordHistory(i);
+  }
+  function togglePlay(){
+    if (playing){ aPause(); setPlaying(false); }
+    else { aPlay(); setPlaying(true); recordHistory(ti); }
+  }
+  function seekTo(t){ aSeek(t); setProg(t); }
+  function step(dir, auto){
+    let n;
+    if (shuffle && TRACKS.length>1){ do{ n=Math.floor(Math.random()*TRACKS.length); }while(n===ti); }
+    else {
+      n=ti+dir;
+      if (n>=TRACKS.length){ if (repeat===0&&auto){ if(autoNext){ n=0; } else { aPause(); setPlaying(false); setProg(tr.dur); return; } } else n=0; }
+      if (n<0) n=TRACKS.length-1;
+    }
+    const keep = playing||auto;
+    aLoad(n); setTi(n); setProg(0);
+    if (keep){ aPlay(); setPlaying(true); recordHistory(n); } else setPlaying(false);
+  }
+  function openPlayer(i, el){
+    setFrom(view); setView('player'); setShowQueue(false);
+    startPlayback(i);
+    if (el){ const r=el.getBoundingClientRect(); setFly({ i, from:{ left:r.left, top:r.top, width:r.width, height:r.height }, to:null }); }
+  }
+  useLayoutEffect(()=>{
+    if (!fly||fly.to||!playerRef.current||!pCoverRef.current) return;
+    const pr=playerRef.current.getBoundingClientRect(), sr=screenRef.current.getBoundingClientRect(), cr=pCoverRef.current.getBoundingClientRect();
+    const to={ left:sr.left+(cr.left-pr.left), top:sr.top+(cr.top-pr.top), width:cr.width, height:cr.height };
+    const id=requestAnimationFrame(()=>requestAnimationFrame(()=>setFly(f=>f&&{...f,to})));
+    return ()=>cancelAnimationFrame(id);
+  },[fly]);
+  const toggleLike = i => setLiked(L=>L.includes(i)?L.filter(x=>x!==i):[...L,i]);
+
+  function railHandlers(dur){
+    const move=e=>{ const r=e.currentTarget.getBoundingClientRect(); seekTo(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*dur); };
+    return {
+      onPointerDown:e=>{ e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.drag='1'; move(e); },
+      onPointerMove:e=>{ if(e.currentTarget.dataset.drag) move(e); },
+      onPointerUp:e=>{ delete e.currentTarget.dataset.drag; },
+      onPointerCancel:e=>{ delete e.currentTarget.dataset.drag; },
+    };
+  }
+  const pct = Math.min(100,(prog/tr.dur)*100);
+  const results = TRACKS.map((t,i)=>i).filter(i=>{
+    const q=query.trim().toLowerCase();
+    return !q || TRACKS[i].t.toLowerCase().includes(q) || TRACKS[i].ar.toLowerCase().includes(q);
+  });
+  const colTracks = !collection ? [] :
+    collection.type==='playlist' ? PLAYLISTS[collection.id].tracks :
+    TRACKS.map((t,i)=>i).filter(i=>TRACKS[i].ar===TRACKS[ALBUMS.findIndex(a=>a.t===collection.name)].ar);
+  const queueList = Array.from({length:6},(_,k)=>(ti+1+k)%TRACKS.length);
+
+  const secStyle = v => ({
+    transform: secVisible(v)?'translateX(0)':'translateX(100%)',
+    zIndex: secZ(v),
+    pointerEvents: view===v?'auto':'none',
+    boxShadow:'-12px 0 30px rgba(20,24,28,.18)',
+  });
+
+  return (
+    <div className="h-full w-full flex items-center justify-center relative">
+      <div className="fixed inset-0 nz pointer-events-none"/>
+      <div className="fixed inset-0 scan pointer-events-none"/>
+      <div className="phone relative z-10">
+        <div ref={screenRef} className="screen font-body">
+
+          {/* ============ PROFILE ============ */}
+          <section className="view-anim absolute inset-0 flex flex-col"
+            style={{ transform: profileShifted?'translateX(-14%) scale(.98)':'none', opacity: profileShifted?.6:1, pointerEvents: view==='profile'?'auto':'none', zIndex:1 }}>
+            <div className="absolute inset-0 nz pointer-events-none"/>
+            <header className="flex items-center justify-between px-5 pt-4 pb-2 relative">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full grid place-items-center font-px text-[8px] text-white"
+                  style={{ background:'linear-gradient(145deg,#1A47C0,#002FA7)', boxShadow:'0 0 0 2px #E8EAEC, 0 0 10px rgba(0,47,167,.4)' }}>K</div>
+                <span className="font-semibold text-[14px]">klein.kid</span>
+              </div>
+              <button className="pbtn w-9 h-9" aria-label="Settings" onClick={()=>navigate('settings')}><Ic n="gear" c="w-[18px] h-[18px]"/></button>
+            </header>
+            <div className="flex-1 overflow-y-auto no-scrollbar px-5 pb-4 relative">
+              <div className="plastic rounded-2xl p-4 shadow-[0_10px_24px_rgba(20,24,28,.14)]">
+                <div className="flex items-start gap-4 relative">
+                  <div className="w-[64px] h-[64px] rounded-full grid place-items-center font-px text-[14px] text-white flex-none"
+                    style={{ background:'linear-gradient(145deg,#1A47C0,#002FA7 60%,#001D66)', boxShadow:'0 0 0 3px #002FA7, 0 0 0 6px rgba(0,47,167,.15), 0 0 18px rgba(0,47,167,.4)' }}>K</div>
+                  <div className="min-w-0 flex-1">
+                    <h1 className="text-[19px] font-extrabold tracking-tight">klein.kid</h1>
+                    <p className="text-[12px] text-ink2 mt-1 truncate">chrome heart · blue soul</p>
+                  </div>
+                  <Barcode className="h-9 flex-none opacity-80"/>
+                </div>
+                <div className="flex mt-3 pt-3 border-t border-white/70 shadow-[0_-1px_0_rgba(20,24,28,.07)]">
+                  {[['128','FOLLOWING'],['2.4K','FOLLOWERS'],['12','PLAYLISTS']].map(([n,l],i)=>(
+                    <div key={l} className={`flex-1 text-center ${i?'border-l border-white/70':''}`}>
+                      <div className="font-px text-[13px] text-klein">{n}</div>
+                      <div className="text-[9px] tracking-[.14em] text-ink2 mt-1.5 font-medium">{l}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 mt-3">
+                <button onClick={()=>navigate('liked')}
+                  className="relative overflow-hidden rounded-2xl p-4 text-left text-white h-[96px] flex flex-col justify-between active:translate-y-[2px] transition-transform"
+                  style={{ background:'linear-gradient(135deg,#1A47C0,#002FA7 55%,#001D66)', boxShadow:'0 4px 0 #001D66, 0 8px 18px rgba(0,47,167,.35)' }}>
+                  <div className="absolute inset-0" style={{ background:'linear-gradient(115deg, rgba(255,255,255,.4), transparent 42%)' }}/>
+                  <Ic n="heart" c="w-6 h-6 relative"/>
+                  <div className="relative">
+                    <div className="font-bold text-[14px]">Liked Songs</div>
+                    <div className="font-px text-[7px] mt-1.5 text-white/80">128 SONGS · 8 HR</div>
+                  </div>
+                </button>
+                {[['clock','Recently Played','history'],['list','My Playlists','playlists'],['disc','Saved Albums','albums']].map(([ic,label,v])=>(
+                  <button key={label} onClick={()=>navigate(v)}
+                    className="pbtn !rounded-2xl h-[96px] p-4 flex flex-col items-start justify-between text-klein">
+                    <Ic n={ic} c="w-6 h-6"/>
+                    <span className="font-semibold text-[13px] text-ink">{label}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center justify-between mt-4 mb-2">
+                <h2 className="font-px text-[8px] tracking-[.12em] text-ink2">RECENTLY PLAYED</h2>
+                <button className="font-px text-[7px] text-klein" onClick={()=>navigate('history')}>HISTORY &gt;</button>
+              </div>
+              <div className="flex gap-3 overflow-x-auto no-scrollbar -mx-5 px-5 pb-1">
+                {recentList.map(i=>(
+                  <button key={i} className="flex-none w-[84px] text-left group" onClick={e=>openPlayer(i, e.currentTarget.querySelector('.cov'))}>
+                    <Cover a={TRACKS[i].al} className="cov w-[84px] h-[84px] shadow-[0_6px_14px_rgba(20,24,28,.18)] group-active:translate-y-[2px] transition-transform"/>
+                    <div className="text-[11.5px] font-semibold mt-2 truncate">{TRACKS[i].t}</div>
+                    <div className="text-[10px] text-ink2 truncate">{TRACKS[i].ar}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <nav className="glass relative border-t border-white/70 shadow-[0_-6px_18px_rgba(20,24,28,.08)] px-8 pt-2 pb-3 flex justify-between">
+              {[['home','Home','profile'],['compass','Discover','search'],['user','Me','profile']].map(([ic,label,v],idx)=>{
+                const active = (v==='search'&&view==='search')||(v==='profile'&&view==='profile'&&idx===2);
+                return (
+                  <button key={label} onClick={()=>navigate(v)}
+                    className={`flex flex-col items-center gap-1.5 px-3 py-1 ${active?'text-klein':'text-silver3'}`}
+                    style={active?{ filter:'drop-shadow(0 0 8px rgba(0,47,167,.4))' }:null}>
+                    <Ic n={ic} c="w-[22px] h-[22px]" sw={active?2.4:2}/>
+                    <span className={`font-px text-[6px] ${active?'':'opacity-80'}`}>{label.toUpperCase()}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </section>
+
+          {/* ============ LIKED ============ */}
+          <section className="view-anim absolute inset-0 flex flex-col bg-cool" style={secStyle('liked')}>
+            <Header title="Liked Songs" onBack={goBack} right={<span className="font-px text-[7px] text-silver3">KS·APP</span>}/>
+            <div className="mx-4 rounded-2xl overflow-hidden relative h-[132px] flex-none shadow-[0_10px_24px_rgba(0,47,167,.3)]">
+              <Cover a={TRACKS[likedTracks[0]??0].al} rounded="rounded-none" className="absolute inset-0 scale-125 blur-xl opacity-80"/>
+              <div className="absolute inset-0" style={{ background:'linear-gradient(135deg, rgba(26,71,192,.78), rgba(0,47,167,.82) 55%, rgba(0,29,102,.88))' }}/>
+              <div className="absolute inset-0 scan-light"/>
+              <div className="relative h-full flex items-center gap-4 px-5">
+                <div className="w-14 h-14 rounded-2xl glass-dark grid place-items-center text-white flex-none" style={{ boxShadow:'inset 0 1px 0 rgba(255,255,255,.3)' }}><Ic n="heart" c="w-7 h-7"/></div>
+                <div>
+                  <div className="font-px text-[8px] text-white leading-relaxed whitespace-nowrap">128 SONGS · 8 HR</div>
+                  <div className="font-px text-[6px] text-white/60 mt-2">LIKED · SYNCED 2026</div>
+                </div>
+                <Barcode className="h-8 ml-auto opacity-50"/>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5 px-4 py-3.5">
+              <button className="pbtn pbtn-primary !rounded-full h-10 px-5 flex items-center gap-2 text-[13px] font-bold"
+                onClick={e=>openPlayer(likedTracks[0]??0, e.currentTarget)}><Ic n="play" c="w-4 h-4"/> Play All</button>
+              <button className={`pbtn !rounded-full h-10 px-4 flex items-center gap-2 text-[12px] font-semibold ${shuffle?'pbtn-on':''}`}
+                onClick={()=>{ setShuffle(s=>!s); showToast(shuffle?'SHUFFLE OFF':'SHUFFLE ON'); }}><Ic n="shuffle" c="w-4 h-4"/> Shuffle</button>
+              <button className="pbtn !rounded-full h-10 px-4 flex items-center gap-2 text-[12px] font-semibold ml-auto"
+                onClick={()=>showToast('SORT · COMING SOON')}><Ic n="sort" c="w-4 h-4"/> Sort</button>
+            </div>
+            <div className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F8FA] border-t border-[#E3E6E9]">
+              {likedTracks.map((i,k)=><TrackRow key={i} i={i} k={k} cur={i===ti&&playing} onOpen={openPlayer}/>)}
+              {!likedTracks.length && <div className="p-10 text-center font-px text-[8px] text-silver3">NO LIKED SONGS</div>}
+            </div>
+            <MiniBar ti={ti} prog={prog} pct={pct} playing={playing} onToggle={togglePlay} onOpen={openPlayer}/>
+          </section>
+
+          {/* ============ HISTORY ============ */}
+          <section className="view-anim absolute inset-0 flex flex-col bg-cool" style={secStyle('history')}>
+            <Header title="History" onBack={goBack} right={
+              <button className="pbtn w-9 h-9 text-klein" aria-label="Clear history"
+                onClick={()=>{ setHistory([]); showToast('HISTORY CLEARED'); }}><Ic n="trash" c="w-[16px] h-[16px]"/></button>}/>
+            <div className="px-4 pb-2 font-px text-[7px] text-ink2">{history.length} PLAYS · LAST 60</div>
+            <div className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F8FA] border-t border-[#E3E6E9]">
+              {history.map((h,k)=><TrackRow key={h.at+'-'+k} i={h.i} k={k} cur={h.i===ti&&playing} onOpen={openPlayer} showClock={h.at}/>)}
+              {!history.length && <div className="p-10 text-center font-px text-[8px] text-silver3 leading-loose">NO HISTORY YET<br/>PLAY SOMETHING!</div>}
+            </div>
+            <MiniBar ti={ti} prog={prog} pct={pct} playing={playing} onToggle={togglePlay} onOpen={openPlayer}/>
+          </section>
+
+          {/* ============ SEARCH / DISCOVER ============ */}
+          <section className="view-anim absolute inset-0 flex flex-col bg-cool" style={secStyle('search')}>
+            <Header title="Discover" onBack={goBack} right={<span className="font-px text-[7px] text-silver3">{pad2(results.length)} HITS</span>}/>
+            <div className="px-4 pb-3">
+              <div className="inset-field rounded-xl flex items-center gap-2.5 px-3.5 h-11">
+                <Ic n="search" c="w-4 h-4 text-klein flex-none"/>
+                <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search songs / artists…"
+                  className="flex-1 bg-transparent outline-none text-[13.5px] placeholder:text-silver3"/>
+                {query && <button className="text-silver3 font-px text-[8px]" onClick={()=>setQuery('')}>CLR</button>}
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F8FA] border-t border-[#E3E6E9]">
+              {results.map((i,k)=><TrackRow key={i} i={i} k={k} cur={i===ti&&playing} onOpen={openPlayer}/>)}
+              {!results.length && <div className="p-10 text-center font-px text-[8px] text-silver3">NO MATCHES</div>}
+            </div>
+            <nav className="glass relative border-t border-white/70 px-8 pt-2 pb-3 flex justify-between">
+              {[['home','Home','profile'],['compass','Discover','search'],['user','Me','profile']].map(([ic,label,v],idx)=>{
+                const active = v==='search';
+                return (
+                  <button key={label} onClick={()=>navigate(v)} className={`flex flex-col items-center gap-1.5 px-3 py-1 ${active?'text-klein':'text-silver3'}`}
+                    style={active?{ filter:'drop-shadow(0 0 8px rgba(0,47,167,.4))' }:null}>
+                    <Ic n={ic} c="w-[22px] h-[22px]" sw={active?2.4:2}/>
+                    <span className="font-px text-[6px]">{label.toUpperCase()}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </section>
+
+          {/* ============ PLAYLISTS ============ */}
+          <section className="view-anim absolute inset-0 flex flex-col bg-cool" style={secStyle('playlists')}>
+            <Header title="My Playlists" onBack={goBack} right={<span className="font-px text-[7px] text-silver3">{pad2(PLAYLISTS.length)}</span>}/>
+            <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-4 flex flex-col gap-3">
+              {PLAYLISTS.map((p,idx)=>(
+                <button key={p.name} onClick={()=>{ setCollection({ type:'playlist', id:idx, name:p.name }); navigate('collection'); }}
+                  className="plastic rounded-2xl p-3.5 flex items-center gap-3.5 text-left active:translate-y-[2px] transition-transform shadow-[0_6px_16px_rgba(20,24,28,.12)]">
+                  <div className="grid grid-cols-2 gap-[3px] w-[64px] h-[64px] flex-none rounded-lg overflow-hidden">
+                    {p.tracks.slice(0,4).map(i=><Cover key={i} a={TRACKS[i].al} rounded="rounded-none" className="w-full h-full"/>)}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-[14px] truncate">{p.name}</div>
+                    <div className="font-px text-[6px] text-ink2 mt-1.5">{p.tag}</div>
+                  </div>
+                  <Ic n="right" c="w-4 h-4 text-klein flex-none"/>
+                </button>
+              ))}
+            </div>
+            <MiniBar ti={ti} prog={prog} pct={pct} playing={playing} onToggle={togglePlay} onOpen={openPlayer}/>
+          </section>
+
+          {/* ============ ALBUMS ============ */}
+          <section className="view-anim absolute inset-0 flex flex-col bg-cool" style={secStyle('albums')}>
+            <Header title="Saved Albums" onBack={goBack} right={<span className="font-px text-[7px] text-silver3">{pad2(ALBUMS.length)}</span>}/>
+            <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-4 grid grid-cols-2 gap-3 content-start">
+              {ALBUMS.map((a,idx)=>(
+                <button key={a.t} onClick={()=>{ setCollection({ type:'album', id:idx, name:a.t }); navigate('collection'); }}
+                  className="text-left group active:translate-y-[2px] transition-transform">
+                  <Cover a={idx} className="w-full aspect-square shadow-[0_6px_14px_rgba(20,24,28,.18)]"/>
+                  <div className="text-[12px] font-semibold mt-2 truncate">{a.t}</div>
+                  <div className="font-px text-[6px] text-ink2 mt-1">KS·{pad2(idx+1)} · 1 TRACK</div>
+                </button>
+              ))}
+            </div>
+            <MiniBar ti={ti} prog={prog} pct={pct} playing={playing} onToggle={togglePlay} onOpen={openPlayer}/>
+          </section>
+
+          {/* ============ COLLECTION (playlist / album detail) ============ */}
+          <section className="view-anim absolute inset-0 flex flex-col bg-cool" style={secStyle('collection')}>
+            <Header title={collection?collection.name:'Collection'} onBack={goBack}
+              right={<button className="pbtn pbtn-primary !rounded-full h-9 px-4 flex items-center gap-2 text-[12px] font-bold"
+                onClick={e=>colTracks.length&&openPlayer(colTracks[0], e.currentTarget)}><Ic n="play" c="w-3.5 h-3.5"/> Play</button>}/>
+            <div className="px-4 pb-3 flex items-center gap-3">
+              {collection && collection.type==='playlist'
+                ? <div className="grid grid-cols-2 gap-[3px] w-[56px] h-[56px] flex-none rounded-lg overflow-hidden">{PLAYLISTS[collection.id].tracks.slice(0,4).map(i=><Cover key={i} a={TRACKS[i].al} rounded="rounded-none" className="w-full h-full"/>)}</div>
+                : collection && <Cover a={collection.id} className="w-[56px] h-[56px] flex-none" rounded="rounded-lg"/>}
+              <div className="font-px text-[7px] text-ink2">{pad2(colTracks.length)} TRACKS · {collection&&collection.type==='playlist'?'PLAYLIST':'ALBUM'}</div>
+            </div>
+            <div className="flex-1 overflow-y-auto no-scrollbar bg-[#F7F8FA] border-t border-[#E3E6E9]">
+              {colTracks.map((i,k)=><TrackRow key={i} i={i} k={k} cur={i===ti&&playing} onOpen={openPlayer}/>)}
+            </div>
+            <MiniBar ti={ti} prog={prog} pct={pct} playing={playing} onToggle={togglePlay} onOpen={openPlayer}/>
+          </section>
+
+          {/* ============ SETTINGS ============ */}
+          <section className="view-anim absolute inset-0 flex flex-col bg-cool" style={secStyle('settings')}>
+            <Header title="Settings" onBack={goBack} right={<span className="font-px text-[7px] text-silver3">KS·APP v2</span>}/>
+            <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-4 flex flex-col gap-3">
+              <div className="plastic rounded-2xl p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="font-semibold text-[13px]">Volume</span>
+                  <span className="font-px text-[8px] text-klein">{Math.round(vol*100)}</span>
+                </div>
+                <div className="rail relative h-[8px] rounded-full cursor-pointer touch-none" {...railVolHandlers()}>
+                  <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-klein to-kleinhi" style={{ width:(vol*100)+'%' }}/>
+                  <div className="absolute top-1/2 w-[16px] h-[16px] rounded-full -translate-y-1/2 -translate-x-1/2"
+                    style={{ left:(vol*100)+'%', background:'radial-gradient(circle at 35% 30%, #F5F7F8, #C8CCD0 70%)', border:'2px solid #002FA7', boxShadow:'0 0 10px rgba(0,47,167,.4)' }}/>
+                </div>
+              </div>
+              {[['Pause in background','Auto-pause when tab hidden',pauseBg,()=>setPauseBg(v=>!v)],
+                ['Auto-play next','Continue to next track at end',autoNext,()=>setAutoNext(v=>!v)],
+                ['Shuffle','Random track order',shuffle,()=>setShuffle(v=>!v)]].map(([t,d,on,fn])=>(
+                <div key={t} className="plastic rounded-2xl p-4 flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[13px]">{t}</div>
+                    <div className="text-[11px] text-ink2 mt-0.5">{d}</div>
+                  </div>
+                  <Switch on={on} onClick={fn}/>
+                </div>
+              ))}
+              <div className="plastic rounded-2xl p-4 flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-[13px]">Repeat</div>
+                  <div className="text-[11px] text-ink2 mt-0.5">{['Off','All tracks','One track'][repeat]}</div>
+                </div>
+                <button className={`pbtn w-10 h-10 ${repeat?'pbtn-on':''}`} onClick={()=>setRepeat(r=>(r+1)%3)}><Ic n="repeat" c="w-[18px] h-[18px]"/></button>
+              </div>
+              <button className="pbtn !rounded-2xl p-4 flex items-center gap-3 text-klein"
+                onClick={()=>{ setHistory([]); showToast('HISTORY CLEARED'); }}>
+                <Ic n="trash" c="w-5 h-5"/><span className="font-semibold text-[13px] text-ink">Clear play history</span>
+              </button>
+              <button className="pbtn !rounded-2xl p-4 flex items-center gap-3 text-klein"
+                onClick={()=>{ setLiked([0,1,2,4,6,7]); showToast('LIKES RESET'); }}>
+                <Ic n="heart" c="w-5 h-5"/><span className="font-semibold text-[13px] text-ink">Reset liked songs</span>
+              </button>
+              <div className="text-center font-px text-[6px] text-silver3 leading-loose py-2">SILVER SERIES · KLEIN BLUE ACCENT<br/>AUDIO SYNTHESIZED ON DEVICE</div>
+            </div>
+          </section>
+
+          {/* ============ PLAYER ============ */}
+          <section ref={playerRef} className="view-anim absolute inset-0 flex flex-col text-silver1"
+            style={{ transform: view==='player'?'translateY(0)':'translateY(100%)', pointerEvents: view==='player'?'auto':'none', background:'#0A1230', zIndex:50 }}>
+            <Cover a={tr.al} rounded="rounded-none" className="absolute inset-0 scale-150 blur-2xl opacity-40"/>
+            <div className="absolute inset-0" style={{ background:'radial-gradient(120% 85% at 50% 16%, rgba(0,47,167,.55) 0%, rgba(0,47,167,.14) 46%, transparent 72%)' }}/>
+            <div className="absolute inset-0 nz opacity-70 pointer-events-none"/>
+            <div className="absolute inset-0 scan-light pointer-events-none"/>
+            <header className="relative flex items-center justify-between px-4 pt-5 pb-2">
+              <button className="pbtn w-9 h-9" aria-label="Collapse" onClick={()=>setView(from)}><Ic n="down" c="w-[18px] h-[18px]"/></button>
+              <span className="font-px text-[7px] tracking-[.2em] text-silver3">NOW PLAYING</span>
+              <button className="pbtn w-9 h-9" aria-label="Queue" onClick={()=>setShowQueue(q=>!q)}><Ic n="queue" c="w-[16px] h-[16px]"/></button>
+            </header>
+            <div className="relative flex-1 flex flex-col items-center justify-center gap-5 px-6 min-h-0">
+              <div className="plastic rounded-2xl p-4 w-[292px] max-w-full shadow-[0_16px_40px_rgba(0,0,0,.5)]">
+                <div className="relative flex items-center gap-3">
+                  <div ref={pCoverRef} className="w-11 h-11 flex-none" style={{ opacity: fly?0:1 }}><Cover a={tr.al} className="w-11 h-11" rounded="rounded-md"/></div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-px text-[7px] text-klein truncate">SIDE A · KS·{pad2(tr.al+1)}</div>
+                    <div className="text-[11px] font-bold text-ink truncate mt-1">{ALBUMS[tr.al].t}</div>
+                  </div>
+                  <Barcode className="h-6 opacity-70"/>
+                </div>
+                <div className="relative mt-3 rounded-xl px-6 py-3 flex items-center justify-between" style={{ background:'#0A1230', boxShadow:'inset 0 2px 8px rgba(0,0,0,.75)' }}>
+                  <div className="absolute left-12 right-12 bottom-[26px] h-[5px] rounded" style={{ background:'linear-gradient(90deg,#001D66,#002FA7,#001D66)' }}/>
+                  <Reel playing={playing} tape={true}/>
+                  <div className="font-px text-[6px] text-silver3 relative">STEREO</div>
+                  <Reel playing={playing} tape={pct>4}/>
+                </div>
+                <div className="flex justify-between mt-2.5 px-1">
+                  <span className="font-px text-[6px] text-ink2">TYPE II · CrO₂</span>
+                  <span className="font-px text-[6px] text-ink2">90 MIN</span>
+                </div>
+              </div>
+              <div className="w-full flex items-center gap-3">
+                <div className="min-w-0 flex-1 text-center">
+                  <h2 className="text-[22px] font-extrabold text-[#F0F2F5] tracking-tight truncate">{tr.t}</h2>
+                  <p className="text-[13px] text-silver3 mt-0.5 truncate">{tr.ar}</p>
+                </div>
+                <button className={`pbtn w-10 h-10 flex-none ${liked.includes(ti)?'pbtn-on':''}`} aria-label="Like" onClick={()=>toggleLike(ti)}><Ic n="heart" c="w-[18px] h-[18px]"/></button>
+              </div>
+              <div className="w-full">
+                <div className="rail-dark relative h-[10px] rounded-full cursor-pointer touch-none" {...railHandlers(tr.dur)}>
+                  <div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-kleinlo via-klein to-kleinhi" style={{ width:pct+'%', boxShadow:'0 0 10px rgba(0,47,167,.4)' }}/>
+                  <div className="absolute top-1/2 w-[18px] h-[18px] rounded-full -translate-y-1/2 -translate-x-1/2"
+                    style={{ left:pct+'%', background:'radial-gradient(circle at 35% 30%, #F5F7F8, #C8CCD0 70%)', border:'2px solid #002FA7', boxShadow:'0 0 12px rgba(0,47,167,.4), 0 1px 3px rgba(0,0,0,.5)' }}/>
+                </div>
+                <div className="flex justify-between mt-2 font-px text-[7px] text-silver3"><span>{fmt(prog)}</span><span>{fmt(tr.dur)}</span></div>
+              </div>
+            </div>
+            <div className="relative flex items-center justify-center gap-4 px-6 pb-8 pt-2">
+              <button className={`pbtn w-11 h-11 ${shuffle?'pbtn-on':''}`} aria-label="Shuffle" onClick={()=>setShuffle(s=>!s)}><Ic n="shuffle" c="w-[18px] h-[18px]"/></button>
+              <button className="pbtn w-12 h-12" aria-label="Previous" onClick={()=>prog>3?seekTo(0):step(-1)}><Ic n="prev" c="w-5 h-5"/></button>
+              <button className={`pbtn pbtn-primary w-[68px] h-[68px] !rounded-2xl ${playing?'pbtn-glow':''}`} aria-label="Play / pause" onClick={togglePlay}><Ic n={playing?'pause':'play'} c="w-7 h-7"/></button>
+              <button className="pbtn w-12 h-12" aria-label="Next" onClick={()=>step(1)}><Ic n="next" c="w-5 h-5"/></button>
+              <button className={`pbtn w-11 h-11 relative ${repeat?'pbtn-on':''}`} aria-label="Repeat" onClick={()=>setRepeat(r=>(r+1)%3)}>
+                <Ic n="repeat" c="w-[18px] h-[18px]"/>{repeat===2&&<span className="absolute top-1 right-1.5 font-px text-[6px] text-klein">1</span>}
+              </button>
+            </div>
+            {/* queue sheet */}
+            <div className="view-anim absolute inset-x-0 bottom-0 z-10 rounded-t-3xl overflow-hidden"
+              style={{ transform: showQueue?'translateY(0)':'translateY(105%)', background:'linear-gradient(180deg,#16204A,#0A1230)', boxShadow:'0 -12px 40px rgba(0,0,0,.6)' }}>
+              <div className="flex items-center justify-between px-5 pt-4 pb-2">
+                <span className="font-px text-[7px] tracking-[.15em] text-silver3">UP NEXT</span>
+                <button className="pbtn w-8 h-8" aria-label="Close queue" onClick={()=>setShowQueue(false)}><Ic n="down" c="w-4 h-4"/></button>
+              </div>
+              <div className="max-h-[46vh] overflow-y-auto no-scrollbar px-2 pb-6">
+                {queueList.map((i,k)=>(
+                  <button key={k} onClick={()=>{ startPlayback(i); setShowQueue(false); }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left active:bg-white/5">
+                    <span className="font-px text-[7px] text-silver3 w-5">{pad2(k+1)}</span>
+                    <Cover a={TRACKS[i].al} className="w-9 h-9 flex-none" rounded="rounded-md"/>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-semibold text-silver1 truncate">{TRACKS[i].t}</span>
+                      <span className="block text-[11px] text-silver3 truncate">{TRACKS[i].ar}</span>
+                    </span>
+                    <span className="font-px text-[7px] text-silver3">{fmt(TRACKS[i].dur)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* shared-element flying cover */}
+          {fly && view==='player' && (
+            <div className="fixed z-[60] pointer-events-none"
+              style={{ ...(fly.to||fly.from), transition:'left .42s cubic-bezier(.32,.72,.28,1), top .42s cubic-bezier(.32,.72,.28,1), width .42s cubic-bezier(.32,.72,.28,1), height .42s cubic-bezier(.32,.72,.28,1)', borderRadius:12, overflow:'hidden', boxShadow:'0 12px 32px rgba(0,0,0,.4)' }}
+              onTransitionEnd={e=>{ if(e.propertyName==='width') setFly(null); }}>
+              <Cover a={TRACKS[fly.i].al} rounded="rounded-none" className="w-full h-full"/>
+            </div>
+          )}
+          {toast && (
+            <div className="toast-in absolute left-1/2 bottom-28 z-[70] rounded-full px-5 py-2.5 shadow-[0_8px_20px_rgba(20,24,28,.35)] flex items-center gap-2.5 border border-white/80"
+              style={{ transform:'translateX(-50%)', background:'linear-gradient(145deg,#F5F7F8,#E8EAEC 55%,#D5D9DC)' }}>
+              <span className="w-2 h-2 rounded-full bg-klein" style={{ boxShadow:'0 0 8px rgba(0,47,167,.4)' }}/>
+              <span className="font-px text-[7px] text-ink whitespace-nowrap">{toast}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
+  function railVolHandlers(){
+    const move=e=>{ const r=e.currentTarget.getBoundingClientRect(); setVol(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))); };
+    return {
+      onPointerDown:e=>{ e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.dataset.drag='1'; move(e); },
+      onPointerMove:e=>{ if(e.currentTarget.dataset.drag) move(e); },
+      onPointerUp:e=>{ delete e.currentTarget.dataset.drag; },
+      onPointerCancel:e=>{ delete e.currentTarget.dataset.drag; },
+    };
+  }
+}
+
+/* mini player cassette strip */
+function MiniBar({ ti, prog, pct, playing, onToggle, onOpen }) {
+  const tr = TRACKS[ti];
+  return (
+    <div className="plastic relative border-t border-white/80 shadow-[0_-6px_18px_rgba(20,24,28,.12)] flex-none">
+      <div className="absolute top-0 left-0 h-[3px] bg-gradient-to-r from-klein to-kleinhi" style={{ width:pct+'%' }}/>
+      <button className="w-full flex items-center gap-3 px-4 py-2.5 text-left" onClick={e=>onOpen(ti, e.currentTarget.querySelector('.cov'))}>
+        <Cover a={tr.al} className="cov w-9 h-9 flex-none" rounded="rounded-md"/>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[12.5px] font-bold truncate">{tr.t}</span>
+          <span className="block font-px text-[6px] text-ink2 mt-1 truncate">{tr.ar.toUpperCase()}</span>
+        </span>
+        <span className="font-px text-[7px] text-ink2 flex-none">{fmt(prog)}</span>
+        <span className={`pbtn pbtn-primary !rounded-full w-9 h-9 flex-none ${playing?'pbtn-glow':''}`}
+          onClick={e=>{ e.stopPropagation(); onToggle(); }}><Ic n={playing?'pause':'play'} c="w-4 h-4"/></span>
+      </button>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+<script>
+  const compiled = Babel.transform(document.getElementById('app-src').textContent, {
+    presets: [['react', { runtime: 'classic' }]],
+  }).code;
+  const el = document.createElement('script');
+  el.textContent = compiled;
+  document.body.appendChild(el);
+</script>
+</body>
+</html>
