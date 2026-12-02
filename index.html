@@ -34,9 +34,9 @@ tailwind.config = {
   .nz{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"); }
   .scan{ background:repeating-linear-gradient(0deg, rgba(20,24,28,.028) 0 1px, transparent 1px 3px); }
   .scan-light{ background:repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
-  .phone{ width:min(430px,100vw); height:100dvh; }
+  .phone{ width:min(430px,100vw); height:100vh; height:100dvh; }
   @media (min-width:480px) and (min-height:700px){
-    .phone{ width:412px; height:min(880px,100dvh - 40px); padding:10px; border-radius:40px;
+    .phone{ width:412px; height:min(880px,100vh - 40px); height:min(880px,100dvh - 40px); padding:10px; border-radius:40px;
       background:linear-gradient(145deg,#F5F7F8,#E8EAEC 45%,#C8CCD0);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(20,24,28,.12), 0 24px 60px rgba(20,24,28,.22), 0 4px 10px rgba(20,24,28,.12); }
     .screen{ border-radius:30px !important; }
@@ -138,7 +138,22 @@ function ensureAudio(){
   E.master.gain.value = E.vol;
   const comp = E.ac.createDynamicsCompressor();
   comp.threshold.value = -14; comp.ratio.value = 4;
-  E.master.connect(comp); comp.connect(E.ac.destination);
+  E.master.connect(comp);
+  /* Route output through a media element (MediaStream -> <audio>):
+     iOS then treats it as media playback => captured by screen recording
+     and audible even with the ring/silent switch on. */
+  let routed = false;
+  try {
+    const dest = E.ac.createMediaStreamDestination();
+    comp.connect(dest);
+    const el = new Audio();
+    el.srcObject = dest.stream;
+    const p = el.play();
+    if (p && p.catch) p.catch(() => { comp.connect(E.ac.destination); });
+    E.outEl = el;
+    routed = true;
+  } catch (e) {}
+  if (!routed) comp.connect(E.ac.destination);
   E.noiseBuf = E.ac.createBuffer(1, E.ac.sampleRate, E.ac.sampleRate);
   const d = E.noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
